@@ -1,0 +1,21 @@
+## Interface: 16001, 120105
+## Title: Bullseye
+## Notes: Live hunter range meter: yardage to your target, red to yellow to green, dead zone alarm and pet tether. Type /bullseye
+## Author: Fus Ro AddOns
+## Version: 0.3.1
+## SavedVariables: BullseyeDB
+## IconTexture: Interface\Icons\Ability_Marksmanship
+## X-Category: Combat
+## X-License: All Rights Reserved (bundled libraries keep their own licenses)
+## X-Credits: Based on RangeDisplay by mitch0 (public domain). Range data from LibRangeCheck-3.0 by the WoWUIDev Community (MIT). Melee state and slim style inspired by Forever Deadzone by Thunderz96 (MIT).
+
+libs\LibStub\LibStub.lua
+libs\LibRangeCheck-3.0\LibRangeCheck-3.0.lua
+
+Core.lua
+Range.lua
+Meter.lua
+Plates.lua
+Alerts.lua
+Options.lua
+SelfTest.lua

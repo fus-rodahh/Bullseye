@@ -1,0 +1,10 @@
+{
+  "name": "bullseye-mockups",
+  "private": true,
+  "description": "Renders CurseForge screenshots of Bullseye from scene.json (made by dump.lua from the real add-on code).",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.0.0",
+    "@fontsource/belleza": "^5.0.0",
+    "@fontsource/oswald": "^5.0.0"
+  }
+}
