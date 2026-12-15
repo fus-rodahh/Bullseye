@@ -4,9 +4,13 @@ A big yardage number to your target that glides red to yellow to green, a
 ruler with your Auto Shot zones painted on it, a dead zone alarm, a pet tether
 and a one-line report after every fight.
 
+## Download
+**[Bullseye-0.3.1.zip](https://github.com/fus-rodahh/bullseye/raw/main/dist/Bullseye-0.3.1.zip)**
+
 ## Install
 1. Unzip `Bullseye-0.3.1.zip` into `World of Warcraft/_forever_/Interface/AddOns/`
-   so you get `AddOns/Bullseye/Bullseye.toc`.
+   so you get `AddOns/Bullseye/Bullseye.toc`. On Windows, open the zip and drag the
+   `Bullseye` folder out; "Extract All" adds an extra folder and WoW will not see it.
 2. Log in on your hunter and target anything. Drag the meter where you want it,
    then type `/bullseye lock`.
 3. `/bullseye test` runs a demo sweep from 0 to 45 yards so you can see every color.
