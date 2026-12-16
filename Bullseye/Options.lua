@@ -5,6 +5,8 @@ local category
 local OPTIONS = {
   { key = "enabled", label = "Show the range meter" },
   { key = "locked", label = "Lock the meter (clicks pass through)" },
+  { key = "coach", label = "Shot coach: Auto Shot timer with MOVE / STAND STILL" },
+  { key = "idleAlert", label = "Warn me when I'm in range but Auto Shot has stopped" },
   { key = "plates", label = "Show yardage over enemy nameplates" },
   { key = "platesAll", label = "  ...on every enemy, not only my target" },
   { key = "portrait", label = "Show yardage on the target portrait" },

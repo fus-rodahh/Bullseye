@@ -45,6 +45,12 @@ function ns.SelfTest()
   else
     ns.Print("pick an enemy target for the range part of the test.")
   end
+  if ns.Coach then
+    local C = ns.Coach
+    add("Ranged swing seen (shot coach)", C.shotAt ~= nil, C.shotDur and string.format("%.2fs swing", C.shotDur) or "fire an Auto Shot first")
+    add("Auto Shot toggle events", C.autoOn ~= nil, C.autoOn == nil and "not seen yet" or (C.autoOn and "on" or "off"))
+    add("Movement check", IsPlayerMoving ~= nil or GetUnitSpeed ~= nil)
+  end
   add("Item checks blocked this session", R.itemsBlocked)
   BullseyeDB.selftest = { at = time(), build = build, inCombat = inCombat, results = out }
   ns.Print("saved to BullseyeDB.selftest.")

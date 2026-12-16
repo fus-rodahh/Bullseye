@@ -1,14 +1,14 @@
-# Bullseye 0.4.0: live hunter range meter for WoW Forever
+# Bullseye 0.5.0: live hunter range meter for WoW Forever
 
 A big yardage number to your target that glides red to yellow to green, a
 ruler with your Auto Shot zones painted on it, a dead zone alarm, a pet tether
 and a one-line report after every fight.
 
 ## Download
-**[Bullseye-0.4.0.zip](https://github.com/fus-rodahh/bullseye/raw/main/dist/Bullseye-0.4.0.zip)**
+**[Bullseye-0.5.0.zip](https://github.com/fus-rodahh/bullseye/raw/main/dist/Bullseye-0.5.0.zip)**
 
 ## Install
-1. Unzip `Bullseye-0.4.0.zip` into `World of Warcraft/_forever_/Interface/AddOns/`
+1. Unzip `Bullseye-0.5.0.zip` into `World of Warcraft/_forever_/Interface/AddOns/`
    so you get `AddOns/Bullseye/Bullseye.toc`. On Windows, open the zip and drag the
    `Bullseye` folder out; "Extract All" adds an extra folder and WoW will not see it.
 2. Log in on your hunter and target anything. Drag the meter where you want it,
@@ -24,6 +24,13 @@ and a one-line report after every fight.
 | Sweet spot | green | the middle of your Auto Shot range |
 | Max range | yellow | last 5 yards before your maximum |
 | Out of range | red | past your Auto Shot maximum (35, more with talents) |
+
+**Shot coach:** a bar under the meter times every Auto Shot. Green MOVE means
+move freely; yellow STAND STILL is the last half second, when moving delays the
+shot; red STOP! if you move then. If your target is in range but Auto Shot has
+stopped (after a Tab, a step during the aim, or a silent stop), the bar turns
+red with NOT SHOOTING and an alarm. Aimed Shot and other casts don't trigger it.
+The after-fight report counts the seconds you were in range but not shooting.
 
 **Yardage on the enemy:** every hostile nameplate shows its range in the zone
 color, your target's plate gets a big "20-25 yd", and the number also sits on
@@ -74,7 +81,7 @@ That confirms which checks your client answers.
 
 ## Files
 * `Bullseye/` the add-on: Core, Range (measuring), Meter (display), Alerts
-  (alarm, sounds, fight report), Plates (nameplates and portrait), Options, SelfTest.
-* `tests/` mock client and 89 checks: `lua5.1 tests/test_bullseye.lua Bullseye`
+  (alarm, sounds, fight report), Coach (shot coach), Plates (nameplates and portrait), Options, SelfTest.
+* `tests/` mock client and 102 checks: `lua5.1 tests/test_bullseye.lua Bullseye`
 * `mockups/src/` screenshot builder: `dump.lua` runs the real add-on code,
   `build.py` and `shoot.js` render the PNGs in `curseforge/`.

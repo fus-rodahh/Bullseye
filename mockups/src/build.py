@@ -216,6 +216,24 @@ def plates():
     return "\n".join(out)
 
 
-page = f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{hero()}{zones()}{dead()}{report()}{plates()}</body></html>"
+def coach():
+    rows = [("MOVE", .35, (0.32, 1, 0.3), "Early in the swing: move freely"),
+            ("STAND STILL", .9, (1, .82, .08), "Last half second: hold still or the shot waits"),
+            ("NOT SHOOTING  start Auto Shot!", 1, (1, .16, .12), "In range, but Auto Shot stopped: Bullseye shouts")]
+    out = [f"<div class='shot scene' id='coach' style='width:1600px;height:900px'>{HILLS}",
+           "<div class='title' style='left:90px;top:80px;font-size:64px'>SHOT COACH</div>",
+           "<div class='tag' style='left:96px;top:165px;font-size:26px'>An Auto Shot timer that tells you when to move, when to stand still, and when you've stopped shooting.</div>"]
+    for i, (txt, fill, c, cap) in enumerate(rows):
+        y = 280 + i * 190
+        out.append(f"<div style='position:absolute;left:150px;top:{y}px;width:{246*2.2}px;height:{14*2.2}px;background:rgba(0,0,0,.7)'>"
+                   f"<div style='position:absolute;right:0;top:0;bottom:0;width:{0.5/3*100:.1f}%;background:rgba(255,209,20,.25)'></div>"
+                   f"<div style='position:absolute;left:0;top:0;bottom:0;width:{fill*100:.0f}%;background:{css_rgb(c,.8)}'></div>"
+                   f"<div style='position:absolute;inset:0;text-align:center;line-height:{14*2.2}px;font-size:{11*2.2:.0f}px;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill'>{E(txt)}</div></div>")
+        out.append(f"<div class='tag' style='left:{150+246*2.2+40}px;top:{y-2}px;font-size:26px'>{E(cap)}</div>")
+    out.append("<div class='note' style='right:20px;bottom:12px'>Mockup drawn to match the add-on's layout. Original art.</div></div>")
+    return "\n".join(out)
+
+
+page = f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{hero()}{zones()}{dead()}{report()}{plates()}{coach()}</body></html>"
 open(os.path.join(HERE, "mockups.html"), "w").write(page)
 print("wrote mockups.html")
