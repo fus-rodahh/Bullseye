@@ -1,14 +1,14 @@
-# Bullseye 0.4.0: live hunter range meter for WoW Forever
+# Bullseye 0.5.0: live hunter range meter for WoW Forever
 
 A big yardage number to your target that glides red to yellow to green, a
 ruler with your Auto Shot zones painted on it, a dead zone alarm, a pet tether
 and a one-line report after every fight.
 
 ## Download
-**[Bullseye-0.4.0.zip](https://github.com/fus-rodahh/bullseye/raw/main/dist/Bullseye-0.4.0.zip)**
+**[Bullseye-0.5.0.zip](https://github.com/fus-rodahh/bullseye/raw/main/dist/Bullseye-0.5.0.zip)**
 
 ## Install
-1. Unzip `Bullseye-0.4.0.zip` into `World of Warcraft/_forever_/Interface/AddOns/`
+1. Unzip `Bullseye-0.5.0.zip` into `World of Warcraft/_forever_/Interface/AddOns/`
    so you get `AddOns/Bullseye/Bullseye.toc`. On Windows, open the zip and drag the
    `Bullseye` folder out; "Extract All" adds an extra folder and WoW will not see it.
 2. Log in on your hunter and target anything. Drag the meter where you want it,
@@ -47,6 +47,16 @@ enemies, in and out of combat:
   your own main-hand swing landing (`PLAYER_SWING`). Melee abilities can't be
   used: on Forever they answer "in range" at any distance.
 
+**One number, not a range.** Bullseye turns those edges into a single yardage:
+it keeps a guess of where the enemy stands, moves it with your own exact
+position (the game does give add-ons yours), and pins it to the exact edge
+distance every time a check flips (exactly 28 when "within 28" turns on or
+off). So between edges the number follows your movement, and past 35 it keeps
+counting: back off and it reads 38, 41, 45. If the enemy moves on its own, the
+next edge it crosses corrects the number. Party and raid members show exact
+yards. In dungeons the game hides your position, so past the last edge the
+meter shows "35+" rather than guess.
+
 Friendly targets and your pet use the bundled range library. Any answer the client hides
 as a secret value counts as unknown, never as an error.
 
@@ -66,6 +76,6 @@ licenses, included next to them.
 ## Files
 * `Bullseye/` the add-on: Core, Range (measuring), Meter (display), Alerts
   (alarm, sounds, fight report), Plates (nameplates and portrait), Options, SelfTest.
-* `tests/` mock client and 89 checks: `lua5.1 tests/test_bullseye.lua Bullseye`
+* `tests/` mock client and 97 checks: `lua5.1 tests/test_bullseye.lua Bullseye`
 * `mockups/src/` screenshot builder: `dump.lua` runs the real add-on code,
   `build.py` and `shoot.js` render the PNGs in `curseforge/`.

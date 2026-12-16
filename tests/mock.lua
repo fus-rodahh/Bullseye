@@ -115,7 +115,19 @@ function UnitIsVisible() return true end
 function issecretvalue(v) return type(v) == "table" and v.__secret == true end
 local SECRET = { __secret = true }
 W.SECRET = SECRET
-function distOf(u) if W.plates[u] then return W.plates[u].dist end if u == "pet" then return W.petDist end if u == "mouseover" then return W.moDist or 12 end return W.dist end
+-- geometry mode: real positions on a plane (X north, Y west, yards)
+W.px, W.py, W.tx, W.ty, W.facing = 0, 0, 0, 0, 0
+function UnitPosition(u)
+  if not W.geo then return nil end
+  if u == "player" then return W.py, W.px, 0, 0 end
+  if u == "target" and W.targetInParty then return W.ty, W.tx, 0, 0 end
+  return nil
+end
+function GetPlayerFacing() return W.geo and W.facing or nil end
+function UnitInParty(u) return u == "target" and W.targetInParty or false end
+function UnitInRaid() return nil end
+function W.faceTarget() W.facing = math.atan2(W.ty - W.py, W.tx - W.px) end
+function distOf(u) if u == "target" and W.geo then return math.sqrt((W.px - W.tx) ^ 2 + (W.py - W.ty) ^ 2) end if W.plates[u] then return W.plates[u].dist end if u == "pet" then return W.petDist end if u == "mouseover" then return W.moDist or 12 end return W.dist end
 local SPELLS = { [75] = { 8, 35 }, [2973] = { 0, 5 }, [2974] = { 0, 5 }, [136] = { 0, 20 }, [1130] = { 0, 100 } }
 W.SPELLS = SPELLS
 C_Spell = {}

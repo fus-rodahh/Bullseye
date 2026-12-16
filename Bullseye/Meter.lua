@@ -327,7 +327,7 @@ local function measureFake(dt)
     fake.zone = fake.est > 40 and "FAR" or (fake.est > 30 and "EDGE" or "NEAR")
     fake.q = fake.zone == "FAR" and 0 or (fake.zone == "EDGE" and 0.6 or 1)
   end
-  fake.text = R.Text(lo, hi)
+  fake.text = tostring(math.floor(d + 0.5))
   fake.fakeDistance = d
   return fake
 end

@@ -1,6 +1,6 @@
 -- Bullseye: live range meter for hunters on WoW Forever.
 local ADDON, ns = ...
-ns.VERSION = "0.4.0"
+ns.VERSION = "0.5.0"
 ns.NAME = ADDON
 
 local issecret = issecretvalue or function() return false end

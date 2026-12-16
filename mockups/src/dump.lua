@@ -35,7 +35,12 @@ snap("edge", 32, 12, true)
 snap("dead", 6, 12, true)
 W.fire("PLAYER_SWING", 2.0, 0); snap("inmelee", 3, 12, true); W.run(4)
 snap("far", 38, 30, true)
-snap("far2", 60, 12, true)
+-- past 35 with your own position known: walk back from 30 to 41 yards
+W.geo = true; W.tx, W.ty = 0, 0; W.px, W.py = 30, 0; W.faceTarget(); W.fire("PLAYER_TARGET_CHANGED"); W.run(0.5)
+for i = 1, 44 do W.px = 30 + i * 0.25; W.faceTarget(); W.run(0.05) end
+W.dist = 41
+snap("far2", 41, 12, true)
+W.geo = false
 W.chat = {}
 snap("sweet", 22, 12, true)
 W.run(20)

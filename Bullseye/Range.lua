@@ -100,6 +100,13 @@ function R.Refresh()
   if s.autoShotMin then R.edges.min = s.autoShotMin end
   if s.autoShotMax then R.edges.max = s.autoShotMax end
   R.SCALE_MAX = math.max(45, R.edges.max + 10)
+  R.longEdge, R.longSpell = nil, nil
+  if R.known.HUNTERS_MARK then
+    local _, markMax = spellRanges(R.SPELL.HUNTERS_MARK)
+    if type(markMax) == "number" and markMax > R.edges.max then
+      R.longEdge, R.longSpell = math.floor(markMax + 0.5), R.SPELL.HUNTERS_MARK
+    end
+  end
   R.hunterMode = ns.isHunter and true or false
 end
 
@@ -288,9 +295,118 @@ function R.HostileBracket(unit)
   end
   for yards in pairs(R.ITEMS) do know(yards, R.Within(yards, unit)) end
   for index, yards in pairs(R.INTERACT) do know(yards, ask(CheckInteractDistance, unit, index)) end
+  -- a long-range spell (Hunter's Mark) gives one more edge far past 35
+  local far = R.longEdge
+  if far and far > 35 then
+    know(far, R.SpellInRange(R.longSpell, unit))
+  end
   if not answered then return nil, nil end
   if hi and lo > hi then return nil, nil end -- checks disagree: better unknown than wrong
   return lo, hi
+end
+
+-- One number instead of a bracket -----------------------------------------
+-- The game never tells add-ons where an enemy is, but it does tell us exactly
+-- where WE are (UnitPosition, open world), which way we face and when a range
+-- edge is crossed. So: keep a guess of the enemy's spot on the ground; move
+-- with the player; aim it the way we face when a shot or swing goes off
+-- (you face what you hit); and pin it to the exact edge distance every time
+-- a check flips (28.0 when "within 28" turns on or off). Between edges the
+-- number follows your own movement; past 35 it keeps counting as you go.
+local E = { tx = nil, ty = nil, est = nil, lo = nil, hi = nil }
+R.estimator = E
+
+local function playerPos()
+  if not UnitPosition then return nil end
+  local ok, y, x = pcall(UnitPosition, "player")
+  if not ok then return nil end
+  y, x = plain(y), plain(x)
+  if type(x) ~= "number" or type(y) ~= "number" then return nil end
+  return x, y
+end
+R.PlayerPos = playerPos
+
+local function facing()
+  if not GetPlayerFacing then return nil end
+  local ok, f = pcall(GetPlayerFacing)
+  f = ok and plain(f) or nil
+  return type(f) == "number" and f or nil
+end
+
+-- world X is north, Y is west; facing 0 is north, counter-clockwise
+local function place(px, py, r, ang)
+  E.tx, E.ty = px + r * math.cos(ang), py + r * math.sin(ang)
+end
+
+function R.ResetEstimate()
+  E.tx, E.ty, E.est, E.lo, E.hi, E.at = nil, nil, nil, nil, nil, nil
+end
+ns:On("PLAYER_TARGET_CHANGED", function() R.ResetEstimate() end)
+
+-- re-aim at the target when we hit it: shots and swings need facing
+function R.AimAtTarget()
+  if not E.est then return end
+  local px, py = playerPos()
+  local f = facing()
+  if px and f then place(px, py, E.est, f) end
+end
+ns:On("PLAYER_SWING", function() R.AimAtTarget() end)
+
+local function midOf(lo, hi) return hi and (lo + hi) / 2 or lo + 3 end
+
+-- returns the estimated distance (yards) for the target, kept inside lo..hi
+function R.Estimate(lo, hi)
+  if not lo then return nil end
+  local px, py = playerPos()
+  local r
+  -- exact moment of an edge crossing
+  local edge
+  if E.lo and E.est then
+    if lo > E.lo then edge = lo            -- moved out past lo
+    elseif hi and (not E.hi or hi < E.hi) then edge = hi -- moved in past hi
+    end
+  end
+  if px and E.tx then
+    local dx, dy = px - E.tx, py - E.ty
+    r = math.sqrt(dx * dx + dy * dy)
+  elseif E.est then
+    -- no position (dungeons): drift from the last edge toward the middle
+    local mid = midOf(lo, hi)
+    local step = 3 * (GetTime() - (E.at or GetTime()))
+    if math.abs(mid - E.est) <= step then r = mid
+    else r = E.est + (mid > E.est and step or -step) end
+  else
+    r = midOf(lo, hi)
+  end
+  E.at = GetTime()
+  if edge then r = edge end
+  if r < lo then r = lo end
+  if hi and r > hi then r = hi end
+  if px then
+    if not E.tx then
+      local f = facing()
+      if f then place(px, py, r, f) end
+    else
+      -- keep the bearing, fix the distance
+      local dx, dy = E.tx - px, E.ty - py
+      local d = math.sqrt(dx * dx + dy * dy)
+      if d > 0.001 then E.tx, E.ty = px + dx / d * r, py + dy / d * r end
+    end
+  end
+  E.est, E.lo, E.hi = r, lo, hi
+  return r, px ~= nil
+end
+
+-- exact distance to a party or raid member (open world)
+function R.GroupDistance(unit)
+  local inGroup = (UnitInParty and plain(UnitInParty(unit))) or (UnitInRaid and plain(UnitInRaid(unit)))
+  if not inGroup or not UnitPosition then return nil end
+  local px, py = playerPos()
+  local ok, y, x = pcall(UnitPosition, unit)
+  if not ok or not px then return nil end
+  y, x = plain(y), plain(x)
+  if type(x) ~= "number" or type(y) ~= "number" then return nil end
+  return math.sqrt((px - x) ^ 2 + (py - y) ^ 2)
 end
 
 function R.Measure(unit, out)
@@ -341,11 +457,30 @@ function R.Measure(unit, out)
   if minR and maxR and minR > maxR then minR, maxR = maxR, minR end
   out.min, out.max, out.shoot, out.melee = minR, maxR, shoot, melee
 
+  local exact = not out.hostile and R.GroupDistance(unit) or nil
+  if exact then
+    minR = minR or 0
+    out.min, out.max = math.floor(exact), math.floor(exact) + 1
+  end
   if not minR then
     out.zone = "UNSURE"; out.est = nil
   else
     local est
-    if maxR then est = (minR + maxR) / 2 else est = minR + 4 end
+    if exact then
+      est = exact
+    elseif unit == "target" then
+      local tracked
+      est, tracked = R.Estimate(minR, maxR)
+      -- without our own position (dungeons) a number past the last edge
+      -- would be a guess: show "35+" there instead
+      if not tracked and (not maxR or maxR >= 50) then out.noSingle = true end
+    elseif maxR then
+      est = (minR + maxR) / 2
+    else
+      est = minR + 4
+    end
+    out.yards = est
+    out.single = (exact ~= nil or unit == "target") and not out.noSingle
     out.est = clamp(est, 0, R.SCALE_MAX)
     if R.hunterMode and out.hostile then
       out.zone = R.HunterZone(out.est, shoot, melee)
@@ -358,7 +493,15 @@ function R.Measure(unit, out)
       else out.zone = "NEAR"; out.q = 1 end
     end
   end
-  out.text = R.Text(minR, maxR)
+  if out.single and out.yards then
+    out.text = tostring(math.floor(out.yards + 0.5))
+  elseif out.yards and maxR and not out.noSingle then
+    out.text = tostring(math.floor(out.yards + 0.5))
+  elseif out.noSingle and minR then
+    out.text = minR .. "+"
+  else
+    out.text = R.Text(minR, maxR)
+  end
   return out
 end
 

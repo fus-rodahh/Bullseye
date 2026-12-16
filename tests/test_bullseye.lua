@@ -37,7 +37,7 @@ check("meter frame exists", f ~= nil)
 local R = ns.Range
 local function at(d, combat)
   W.dist = d; W.combat = combat or false
-  W.run(0.3)
+  W.run(2.5)
   return R.Measure("target")
 end
 
@@ -50,7 +50,11 @@ local cases = {
 }
 for _, c in ipairs(cases) do
   local m = at(c[1])
-  check("zone at " .. c[1] .. " yd is " .. c[2] .. " " .. c[3], m.zone == c[2] and m.text == c[3], m.zone .. " text=" .. tostring(m.text))
+  local lo3, hi3 = c[3]:match("^(%d+)%-(%d+)$")
+  local n = tonumber(m.text)
+  local okText
+  if lo3 then okText = n and n >= tonumber(lo3) and n <= tonumber(hi3) else okText = m.text == c[3] end
+  check("zone at " .. c[1] .. " yd is " .. c[2] .. ", one number inside " .. c[3], m.zone == c[2] and okText, m.zone .. " text=" .. tostring(m.text))
   check("not stuck on melee at " .. c[1] .. " yd", m.zone ~= "MELEE")
 end
 
@@ -64,7 +68,8 @@ check("max range is yellow-ish", r > 0.6 and g > 0.7, string.format("%.2f %.2f",
 
 -- the number shows the bracket, and the color glides there
 at(22); W.run(1)
-check("meter shows bracket text", f.num.text == "20-28", f.num.text)
+local nn = tonumber(f.num.text)
+check("meter shows one number inside 20-28", nn and nn >= 20 and nn <= 28, f.num.text)
 check("label says sweet spot", f.label.text == "SWEET SPOT", f.label.text)
 check("number color is green after glide", f.num.color[2] > 0.9 and f.num.color[1] < 0.5)
 check("marker drawn", f.marker.shown)
@@ -116,7 +121,7 @@ local ok, res = pcall(R.Measure, "target")
 check("secret bracket does not error", ok, res)
 W.secretAll = true
 ok, res = pcall(R.Measure, "target")
-check("secret bracket: Auto Shot alone still says sweet spot", ok and res.zone == "SWEET" and res.text == "8-35", ok and res.text)
+check("secret bracket: Auto Shot alone still says sweet spot", ok and res.zone == "SWEET" and tonumber(res.text) and tonumber(res.text) >= 8 and tonumber(res.text) <= 35, ok and res.text)
 W.secretSpells = true
 ok, res = pcall(R.Measure, "target")
 check("everything secret is unsure", ok and res.zone == "UNSURE" and res.text == "??", ok and res.zone)
@@ -191,9 +196,9 @@ check("0-8 without a landing swing is dead zone", m.zone == "DEAD", m.zone)
 SlashCmdList.BULLSEYE("compact")
 at(6); W.run(0.5)
 check("compact: big number hidden", not f.num.shown and not f.icon.shown and f.fill.shown)
-check("compact: one line of text", f.compactText.text == "DEAD ZONE   0-8 yd", f.compactText.text)
+check("compact: one line of text", f.compactText.text:match("^DEAD ZONE   %d yd$"), f.compactText.text)
 at(22); W.run(0.5)
-check("compact: sweet spot line", f.compactText.text == "SWEET SPOT   20-28 yd", f.compactText.text)
+check("compact: sweet spot line", f.compactText.text:match("^SWEET SPOT   2%d yd$"), f.compactText.text)
 check("compact: fill is green", f.fill.color[2] > f.fill.color[1])
 SlashCmdList.BULLSEYE("full")
 W.run(0.2)
@@ -211,32 +216,74 @@ local P = ns.Plates
 local h1 = P and ns.Plates and (function() for u, h in pairs({}) do end end)
 local function holder(u) return W.plateFrames[u] and (function() for _, fr in ipairs(W.frames) do if fr.parent == W.plateFrames[u] then return fr end end end)() end
 local t1, t2, t3, t4 = holder("nameplate1"), holder("nameplate2"), holder("nameplate3"), holder("nameplate4")
-check("target nameplate shows yardage", t1 and t1.shown and t1.text.text == "20-28 yd", t1 and t1.text.text)
+check("target nameplate shows yardage", t1 and t1.shown and t1.text.text:match("^2%d yd$"), t1 and t1.text.text)
 check("target nameplate is green", t1 and t1.text.color[2] > 0.9)
-check("other enemy plate shows yardage", t2 and t2.shown and t2.text.text == "0-8", t2 and t2.text.text)
+check("other enemy plate shows yardage", t2 and t2.shown and t2.text.text == "4", t2 and t2.text.text)
 check("dead zone plate is red", t2 and t2.text.color[1] > 0.9 and t2.text.color[2] < 0.3)
 check("friendly plate left alone", not t3 or not t3.shown)
 check("forbidden plate untouched", t4 == nil)
 W.plates.nameplate2.dist = 22; W.run(0.5)
-check("plate updates live", t2.text.text == "20-28", t2.text.text)
+check("plate updates live", t2.text.text == "24", t2.text.text)
 ns.S.platesAll = false; ns.Meter.ApplySettings(); W.run(0.5)
 check("target-only mode hides other plates", t1.shown and not t2.shown)
 ns.S.platesAll = true; ns.Meter.ApplySettings(); W.run(0.5)
 check("rescan restores plates", t2.shown)
 W.fire("NAME_PLATE_UNIT_REMOVED", "nameplate2"); W.run(0.3)
 check("removed plate hidden", not t2.shown)
-check("portrait shows yardage", BullseyePortrait and BullseyePortrait.shown and BullseyePortrait.text.text == "20-28", BullseyePortrait and BullseyePortrait.text.text)
+check("portrait shows yardage", BullseyePortrait and BullseyePortrait.shown and BullseyePortrait.text.text:match("^2%d$"), BullseyePortrait and BullseyePortrait.text.text)
 ns.S.portrait = false; W.run(0.3)
 check("portrait can be turned off", not BullseyePortrait.shown)
 ns.S.portrait = true
 W.plates = {}; W.targetPlate = nil
+
+-- one number: the estimator follows your own movement between edges
+local function geoDist() return math.sqrt((W.px - W.tx) ^ 2 + (W.py - W.ty) ^ 2) end
+W.plates = {}; W.hasTarget = true; W.hostile = true; ns.S.locked = true
+W.geo = true; W.secretAll = false; W.secretSpells = false
+W.tx, W.ty = 0, 0; W.px, W.py = 30, 0; W.faceTarget()
+W.fire("PLAYER_TARGET_CHANGED"); W.run(0.5)
+local worst = 0
+local function walk(toX, secs, faceAway)
+  local fromX = W.px
+  local steps = math.floor(secs / 0.05)
+  for i = 1, steps do
+    W.px = fromX + (toX - fromX) * i / steps
+    if faceAway then W.facing = 0 else W.faceTarget() end
+    W.run(0.05)
+    local truth = geoDist()
+    local n = tonumber(f.num.text)
+    if n and truth > 9 then worst = math.max(worst, math.abs(n - truth)) end
+    if os.getenv("DBG") then print(string.format("x=%.1f truth=%.1f shown=%s", W.px, truth, f.num.text)) end
+  end
+end
+walk(50, 4)
+check("backing away: reads 50 at 50 yards", f.num.text == "50", f.num.text)
+check("past 35 the number keeps counting (no 35+)", tonumber(f.num.text) and tonumber(f.num.text) > 35, f.num.text)
+check("estimate never off by more than 2 yards while backing away", worst <= 2, string.format("%.1f", worst))
+W.px = 30; W.faceTarget(); W.fire("PLAYER_TARGET_CHANGED"); W.run(0.5)
+worst = 0
+walk(41, 2.2, true) -- turn around and run: the guess stays put in the world
+check("running away facing off: 41 at 41 yards", f.num.text == "41", f.num.text)
+check("facing away doesn't break it", worst <= 2, string.format("%.1f", worst))
+worst = 0
+walk(12, 4)
+check("walking back in: 12 at 12 yards", math.abs((tonumber(f.num.text) or 0) - 12) <= 2, f.num.text)
+-- the enemy moves on its own: edges pull the number back to the truth
+W.px = 30; W.tx = 0; W.faceTarget(); W.fire("PLAYER_TARGET_CHANGED"); W.run(0.5)
+for i = 1, 40 do W.tx = W.tx + 0.25; W.run(0.05) end -- mob walks 10 yards toward you
+check("a moving enemy is corrected at the next edge", tonumber(f.num.text) and tonumber(f.num.text) <= 20, f.num.text .. " truth " .. geoDist())
+-- party members: exact
+W.hostile = false; W.targetInParty = true; W.tx, W.ty = 0, 0; W.px, W.py = 17.4, 0
+W.fire("PLAYER_TARGET_CHANGED"); W.run(0.3)
+check("party member shows exact yards", f.num.text == "17", f.num.text)
+W.targetInParty = false; W.hostile = true; W.geo = false; W.dist = 22
 
 -- a paladin on a fresh install sees the placeholder at once, then a meter
 W.class = "PALADIN"; ns.isHunter = false; R.Refresh(); ns.S.locked = false
 W.hasTarget = false; W.run(0.2)
 check("paladin: placeholder visible with no target", f.shown and f.num.text == "--")
 W.hasTarget = true; W.hostile = true; m = at(22)
-check("paladin: meter shows on a hostile target", f.shown and f.num.text == "20-28" and f.label.text == "IN RANGE", f.num.text .. "/" .. f.label.text)
+check("paladin: meter shows on a hostile target", f.shown and f.num.text:match("^2%d$") and f.label.text == "IN RANGE", f.num.text .. "/" .. f.label.text)
 W.hostile = false; W.run(0.3)
 check("paladin: meter shows on a friendly target", f.shown)
 W.hostile = true

@@ -45,6 +45,8 @@ function ns.SelfTest()
   else
     ns.Print("pick an enemy target for the range part of the test.")
   end
+  local px = R.PlayerPos and R.PlayerPos()
+  add("Your position (needed for single numbers)", px ~= nil, px and "open world" or "not here: dungeons show 35+ past the last edge")
   add("Item checks blocked this session", R.itemsBlocked)
   BullseyeDB.selftest = { at = time(), build = build, inCombat = inCombat, results = out }
   ns.Print("saved to BullseyeDB.selftest.")
