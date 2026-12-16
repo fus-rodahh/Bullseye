@@ -149,9 +149,6 @@ C_PaperDollInfo = { GetInventorySlotInfo = function() return 10 end }
 Enum = { SpellBookSpellBank = { Player = 0, Pet = 1 }, SpellBookItemType = { Spell = 1 } }
 C_Timer = { After = function(_, fn) end, NewTicker = function() return { Cancel = function() end } end }
 Settings = nil
-function IsPlayerMoving() return W.moving and true or false end
-function UnitCastingInfo(u) if u == 'player' and W.casting then return 'Aimed Shot' end return nil end
-function UnitChannelInfo() return nil end
 TargetFrame = setmetatable({ shown = true, scripts = {}, points = {}, TargetFrameContainer = { Portrait = {} } }, getmetatable(UIParent))
 GameFontNormal = {}; GameFontNormalHuge = {}
 function GetInventoryItemLink() return nil end

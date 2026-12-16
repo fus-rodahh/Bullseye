@@ -1,8 +1,8 @@
 ## Interface: 16001, 120105
 ## Title: Bullseye
-## Notes: Live hunter range meter and shot coach: yardage to your target, red to yellow to green, dead zone alarm, Auto Shot timer and a not-shooting alert. Type /bullseye
+## Notes: Live hunter range meter: yardage to your target, red to yellow to green, dead zone alarm and pet tether. Type /bullseye
 ## Author: Fus Ro AddOns
-## Version: 0.5.0
+## Version: 0.4.0
 ## SavedVariables: BullseyeDB
 ## IconTexture: Interface\Icons\Ability_Marksmanship
 ## X-Category: Combat
@@ -16,7 +16,6 @@ Core.lua
 Range.lua
 Meter.lua
 Plates.lua
-Coach.lua
 Alerts.lua
 Options.lua
 SelfTest.lua

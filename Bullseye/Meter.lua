@@ -239,7 +239,6 @@ function M.Create()
     acc = acc + elapsed
     if acc >= UPDATE then
       ns.try("update", M.Tick, acc)
-      if ns.Coach then ns.try("coach", ns.Coach.Update, acc) end
       if ns.Plates then
         ns.try("nameplates", ns.Plates.Tick, acc)
         ns.try("portrait", ns.Plates.UpdatePortrait, M.last)

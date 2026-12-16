@@ -5,7 +5,7 @@ local dir = arg[1] or "Bullseye"
 local W = dofile("tests/mock.lua")
 local ns = {}
 W.load(dir, { "libs/LibStub/LibStub.lua", "libs/LibRangeCheck-3.0/LibRangeCheck-3.0.lua",
-  "Core.lua", "Range.lua", "Meter.lua", "Plates.lua", "Coach.lua", "Alerts.lua", "Options.lua", "SelfTest.lua" }, "Bullseye", ns)
+  "Core.lua", "Range.lua", "Meter.lua", "Plates.lua", "Alerts.lua", "Options.lua", "SelfTest.lua" }, "Bullseye", ns)
 W.fire("ADDON_LOADED", "Bullseye")
 local function distOf(u) if u == "pet" then return W.petDist end return W.dist end
 ns.Range.lib.GetRange = function(_, unit) return W.bracket(distOf(unit)) end

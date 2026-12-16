@@ -72,10 +72,8 @@ ns:On("PLAYER_REGEN_ENABLED", function()
   if record then st.best = pct end
   local r, g, b = R.Color(pct >= 85 and 1 or (pct >= 60 and 0.5 or 0))
   local hex = string.format("|cff%02x%02x%02x", r * 255, g * 255, b * 255)
-  local idle = ns.Coach and ns.Coach.TakeIdle() or 0
-  local idleText = idle >= 1 and string.format(", %ds in range but not shooting", math.floor(idle + 0.5)) or ""
-  ns.Print(string.format("%s%d%%|r of the fight in shooting range, %d dead zone slip%s, %d out of range%s.%s",
-    hex, pct, fi.slips, fi.slips == 1 and "" or "s", fi.far, idleText, record and " |cffffd100New personal best!|r" or ""))
+  ns.Print(string.format("%s%d%%|r of the fight in shooting range, %d dead zone slip%s, %d out of range.%s",
+    hex, pct, fi.slips, fi.slips == 1 and "" or "s", fi.far, record and " |cffffd100New personal best!|r" or ""))
 end)
 
 function A.PrintStats()

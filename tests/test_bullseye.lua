@@ -15,7 +15,7 @@ local ns = {}
 -- the real libraries first
 local okLib, errLib = pcall(W.load, dir, { "libs/LibStub/LibStub.lua", "libs/LibRangeCheck-3.0/LibRangeCheck-3.0.lua" }, "Bullseye", ns)
 check("LibRangeCheck loads on a Forever client", okLib, errLib)
-W.load(dir, { "Core.lua", "Range.lua", "Meter.lua", "Plates.lua", "Coach.lua", "Alerts.lua", "Options.lua", "SelfTest.lua" }, "Bullseye", ns)
+W.load(dir, { "Core.lua", "Range.lua", "Meter.lua", "Plates.lua", "Alerts.lua", "Options.lua", "SelfTest.lua" }, "Bullseye", ns)
 
 W.fire("ADDON_LOADED", "Bullseye")
 check("settings created", BullseyeDB and BullseyeDB.settings and ns.S.enabled == true)
@@ -230,46 +230,6 @@ ns.S.portrait = false; W.run(0.3)
 check("portrait can be turned off", not BullseyePortrait.shown)
 ns.S.portrait = true
 W.plates = {}; W.targetPlate = nil
-
--- shot coach: Auto Shot timer, move / stand still, not-shooting alert
-local CB = function() return BullseyeCoach end
-W.plates = {}; W.hasTarget = true; W.hostile = true; ns.S.locked = true
-m = at(22, true)
-W.fire("PLAYER_REGEN_DISABLED")
-W.fire("PLAYER_SWING", 3.0, 2)
-W.run(1.0)
-check("coach bar shows after a shot", CB() and CB().shown and CB().phase == "MOVE", CB() and CB().phase)
-check("coach says MOVE early in the swing", CB().text.text == "MOVE", CB().text.text)
-W.run(1.7)
-check("coach says STAND STILL at the end", CB().phase == "STILL", CB().phase)
-W.moving = true; W.run(0.1)
-check("coach says STOP when moving during the aim", CB().phase == "STOP", CB().phase)
-W.moving = false
-W.fire("PLAYER_SWING", 3.0, 2); W.run(0.5)
-check("next shot restarts the bar", CB().phase == "MOVE")
-W.sounds = {}
-W.run(5) -- no more shots: Auto Shot stopped while the target is in range
-check("NOT SHOOTING alert when in range and idle", CB().phase == "IDLE" and CB().text.text:find("NOT SHOOTING"), CB().phase)
-local rw = 0; for _, x in ipairs(W.sounds) do if x == 8959 then rw = rw + 1 end end
-check("idle alert sounds once", rw == 1, rw)
-W.fire("PLAYER_SWING", 3.0, 2); W.run(0.2)
-check("a shot clears the alert", CB().phase == "MOVE", CB().phase)
-W.run(5); W.casting = true; W.run(1.5)
-check("no idle alert while casting Aimed Shot", CB().phase ~= "IDLE", CB().phase)
-W.casting = false; W.run(1.5)
-check("idle again after the cast", CB().phase == "IDLE", CB().phase)
-at(60, true); W.run(1)
-check("no idle alert when out of range", CB().phase ~= "IDLE", tostring(CB().phase))
-W.fire("STOP_AUTOREPEAT_SPELL"); C_ = nil
-at(22, true); W.run(1.5)
-W.chat = {}
-W.combat = false
-W.fire("PLAYER_REGEN_ENABLED")
-local rep2 = W.chat[#W.chat] or ""
-check("fight report counts idle seconds", rep2:find("in range but not shooting"), rep2)
-ns.S.coach = false; W.run(0.2)
-check("coach can be turned off", not CB().shown)
-ns.S.coach = true
 
 -- a paladin on a fresh install sees the placeholder at once, then a meter
 W.class = "PALADIN"; ns.isHunter = false; R.Refresh(); ns.S.locked = false

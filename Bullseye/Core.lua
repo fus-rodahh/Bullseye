@@ -2,7 +2,7 @@
 -- Built on the ideas of RangeDisplay by mitch0 (public domain) and the range
 -- data of LibRangeCheck-3.0 (MIT, WoWUIDev Community).
 local ADDON, ns = ...
-ns.VERSION = "0.5.0"
+ns.VERSION = "0.4.0"
 ns.NAME = ADDON
 
 local issecret = issecretvalue or function() return false end
@@ -77,8 +77,6 @@ ns.DEFAULTS = {
   scale = 1.0,
   alpha = 1.0,
   point = { "CENTER", "UIParent", "CENTER", 0, -170 },
-  coach = true,           -- Auto Shot timer with move / stand still cue
-  idleAlert = true,       -- shout when in range but Auto Shot stopped
   plates = true,          -- yardage over enemy nameplates
   platesAll = true,       -- every enemy plate, not only your target's
   portrait = true,        -- yardage on the target frame portrait
