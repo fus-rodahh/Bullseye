@@ -47,7 +47,7 @@ enemies, in and out of combat:
   your own main-hand swing landing (`PLAYER_SWING`). Melee abilities can't be
   used: on Forever they answer "in range" at any distance.
 
-Friendly targets and your pet use LibRangeCheck-3.0. Any answer the client hides
+Friendly targets and your pet use the bundled range library. Any answer the client hides
 as a secret value counts as unknown, never as an error.
 
 ## Commands
@@ -59,18 +59,9 @@ Run `/bullseye selftest` once out of combat and once in combat with a hostile
 target, and send the chat lines (also saved in `WTF/.../SavedVariables/Bullseye.lua`).
 That confirms which checks your client answers.
 
-## Credits and licenses
-* Based on **RangeDisplay** by mitch0 (public domain), the most downloaded range
-  add-on on CurseForge (about 4 million downloads). Bullseye is a new add-on that
-  follows its approach; no RangeDisplay code or sounds are copied.
-* Range data from **LibRangeCheck-3.0** by the WoWUIDev Community, MIT license
-  (bundled unchanged with its LICENSE in `libs/LibRangeCheck-3.0/`).
-* Blue melee state and the slim bar style are inspired by **Forever Deadzone**
-  by Thunderz96 (MIT). Written fresh, no code copied.
-* Forever range facts (which checks answer, the 0-0 melee trap, `PLAYER_SWING`)
-  and the hostile item table come from the measurements in Thunderz's
-  forever-addon-kit and Forever Deadzone (MIT).
-* **LibStub**, public domain.
+## License
+All rights reserved. Bundled libraries in `Bullseye/libs/` keep their own
+licenses, included next to them.
 
 ## Files
 * `Bullseye/` the add-on: Core, Range (measuring), Meter (display), Alerts

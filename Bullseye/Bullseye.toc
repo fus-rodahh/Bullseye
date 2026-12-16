@@ -7,7 +7,6 @@
 ## IconTexture: Interface\Icons\Ability_Marksmanship
 ## X-Category: Combat
 ## X-License: All Rights Reserved (bundled libraries keep their own licenses)
-## X-Credits: Based on RangeDisplay by mitch0 (public domain). Range data from LibRangeCheck-3.0 by the WoWUIDev Community (MIT). Melee state and slim style inspired by Forever Deadzone by Thunderz96 (MIT).
 
 libs\LibStub\LibStub.lua
 libs\LibRangeCheck-3.0\LibRangeCheck-3.0.lua

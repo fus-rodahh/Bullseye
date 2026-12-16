@@ -1,6 +1,4 @@
 -- Bullseye: live range meter for hunters on WoW Forever.
--- Built on the ideas of RangeDisplay by mitch0 (public domain) and the range
--- data of LibRangeCheck-3.0 (MIT, WoWUIDev Community).
 local ADDON, ns = ...
 ns.VERSION = "0.4.0"
 ns.NAME = ADDON

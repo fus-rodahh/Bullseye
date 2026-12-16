@@ -148,7 +148,7 @@ R.RED, R.YELLOW, R.GREEN = RED, YELLOW, GREEN
 R.BLUE = { 0.28, 0.62, 1 }
 
 -- Color for a measurement: melee is its own blue (Raptor Strike range is a
--- real option for a hunter, an idea from Forever Deadzone by Thunderz96),
+-- real option for a hunter),
 -- everything else rides the red-yellow-green scale.
 function R.ZoneColor(m)
   if m and m.zone == "MELEE" and R.hunterMode and m.hostile then return R.BLUE[1], R.BLUE[2], R.BLUE[3] end
@@ -209,7 +209,7 @@ end
 -- Measure a unit. Returns a table that the meter draws.
 local result = {}
 -- Hostile targets: our own bracket ------------------------------------------
--- Measured on the Forever client (see forever-addon-kit by Thunderz, MIT):
+-- Measured on the Forever client:
 --  * C_Spell.IsSpellInRange and CheckInteractDistance answer plain values on
 --    hostile targets, in combat too. Interact 3 flips at 8 yards, 4 at 28.
 --  * Melee abilities (range 0-0) answer "in range" at ANY distance, so they

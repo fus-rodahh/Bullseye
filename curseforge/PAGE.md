@@ -25,7 +25,3 @@ color the moment you step out of your shot: red, yellow, green.
 
 ### Commands
 `/bullseye` opens settings. `/bullseye test` shows a demo. `/bullseye lock` locks the meter.
-
-### Credits
-Built on the approach of RangeDisplay by mitch0 (public domain). Range data from
-LibRangeCheck-3.0 (MIT, WoWUIDev Community). Melee state and slim style inspired by Forever Deadzone by Thunderz96.
