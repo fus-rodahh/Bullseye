@@ -1,14 +1,14 @@
-# Bullseye 0.3.1: live hunter range meter for WoW Forever
+# Bullseye 0.4.0: live hunter range meter for WoW Forever
 
 A big yardage number to your target that glides red to yellow to green, a
 ruler with your Auto Shot zones painted on it, a dead zone alarm, a pet tether
 and a one-line report after every fight.
 
 ## Download
-**[Bullseye-0.3.1.zip](https://github.com/fus-rodahh/bullseye/raw/main/dist/Bullseye-0.3.1.zip)**
+**[Bullseye-0.4.0.zip](https://github.com/fus-rodahh/bullseye/raw/main/dist/Bullseye-0.4.0.zip)**
 
 ## Install
-1. Unzip `Bullseye-0.3.1.zip` into `World of Warcraft/_forever_/Interface/AddOns/`
+1. Unzip `Bullseye-0.4.0.zip` into `World of Warcraft/_forever_/Interface/AddOns/`
    so you get `AddOns/Bullseye/Bullseye.toc`. On Windows, open the zip and drag the
    `Bullseye` folder out; "Extract All" adds an extra folder and WoW will not see it.
 2. Log in on your hunter and target anything. Drag the meter where you want it,
@@ -35,18 +35,20 @@ filled with the zone color (`/bullseye full` switches back).
 Other classes get a simple meter: green up to 30 yd, yellow to 40, red past it.
 
 ## How it measures (and why it works in combat)
-* The game has no exact distance for add-ons. Like RangeDisplay, Bullseye uses
-  LibRangeCheck-3.0 to bracket the distance ("20-25 yd") from every spell, item
-  and interact check the client still answers.
-* On top of that it asks your hunter spells directly with
-  `C_Spell.IsSpellInRange`: Auto Shot means "you can shoot", Raptor Strike / Wing
-  Clip mean "melee". Spell range checks keep working in combat on the Midnight
-  era client that Forever runs on, so the meter never goes blind mid-fight.
-* Auto Shot's real min and max range are read from the game, so talents that
-  add range move the zones with you.
-* Any answer the client hides as a secret value counts as unknown, never as an
-  error. If the client ever blocks an item check in combat, Bullseye switches to
-  spells only for the rest of the session.
+The game gives add-ons no exact distance, so Bullseye brackets it ("20-28 yd")
+from every "is the target within N yards?" check the Forever client answers on
+enemies, in and out of combat:
+* **Auto Shot** (`C_Spell.IsSpellInRange`): yes means 8 to 35 yards. Its real
+  min and max are read from the game, so talents move the zones with you.
+* **Interact checks**: 8 yards and 28 yards.
+* **Item range checks** at 20, 30 and 35 yards (the item need not be owned).
+  Items the client doesn't answer are skipped, never counted as "out of range".
+* **Melee** comes from a 5 yard item check when the client answers it, or from
+  your own main-hand swing landing (`PLAYER_SWING`). Melee abilities can't be
+  used: on Forever they answer "in range" at any distance.
+
+Friendly targets and your pet use LibRangeCheck-3.0. Any answer the client hides
+as a secret value counts as unknown, never as an error.
 
 ## Commands
 `/bullseye` settings · `lock` / `unlock` · `test` · `compact` / `full` · `scale 1.2` · `reset` ·
@@ -65,11 +67,14 @@ That confirms which checks your client answers.
   (bundled unchanged with its LICENSE in `libs/LibRangeCheck-3.0/`).
 * Blue melee state and the slim bar style are inspired by **Forever Deadzone**
   by Thunderz96 (MIT). Written fresh, no code copied.
+* Forever range facts (which checks answer, the 0-0 melee trap, `PLAYER_SWING`)
+  and the hostile item table come from the measurements in Thunderz's
+  forever-addon-kit and Forever Deadzone (MIT).
 * **LibStub**, public domain.
 
 ## Files
 * `Bullseye/` the add-on: Core, Range (measuring), Meter (display), Alerts
   (alarm, sounds, fight report), Plates (nameplates and portrait), Options, SelfTest.
-* `tests/` mock client and 81 checks: `lua5.1 tests/test_bullseye.lua Bullseye`
+* `tests/` mock client and 89 checks: `lua5.1 tests/test_bullseye.lua Bullseye`
 * `mockups/src/` screenshot builder: `dump.lua` runs the real add-on code,
   `build.py` and `shoot.js` render the PNGs in `curseforge/`.

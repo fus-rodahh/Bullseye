@@ -2,7 +2,7 @@
 -- Built on the ideas of RangeDisplay by mitch0 (public domain) and the range
 -- data of LibRangeCheck-3.0 (MIT, WoWUIDev Community).
 local ADDON, ns = ...
-ns.VERSION = "0.3.1"
+ns.VERSION = "0.4.0"
 ns.NAME = ADDON
 
 local issecret = issecretvalue or function() return false end

@@ -115,13 +115,14 @@ function UnitIsVisible() return true end
 function issecretvalue(v) return type(v) == "table" and v.__secret == true end
 local SECRET = { __secret = true }
 W.SECRET = SECRET
-local function distOf(u) if W.plates[u] then return W.plates[u].dist end if u == "pet" then return W.petDist end if u == "mouseover" then return W.moDist or 12 end return W.dist end
+function distOf(u) if W.plates[u] then return W.plates[u].dist end if u == "pet" then return W.petDist end if u == "mouseover" then return W.moDist or 12 end return W.dist end
 local SPELLS = { [75] = { 8, 35 }, [2973] = { 0, 5 }, [2974] = { 0, 5 }, [136] = { 0, 20 }, [1130] = { 0, 100 } }
 W.SPELLS = SPELLS
 C_Spell = {}
 function C_Spell.IsSpellInRange(id, u)
   if W.secretSpells then return SECRET end
   local s = SPELLS[id]; if not s then return nil end
+  if s[2] == 5 and s[1] == 0 then return true end -- Forever: 0-0 melee spells say yes at ANY distance
   local d = distOf(u)
   return d >= s[1] and d <= s[2]
 end
@@ -130,8 +131,19 @@ function C_Spell.GetSpellInfo(id)
   return { name = "Spell" .. id, spellID = id, minRange = s[1], maxRange = s[2] }
 end
 C_SpellBook = { IsSpellKnown = function(id) return SPELLS[id] ~= nil end }
-C_Item = { IsItemInRange = function() W.blocked = W.blocked + 1 return nil end, IsItemDataCachedByID = function() return false end }
-function CheckInteractDistance() return nil end
+-- Forever: only some items answer (20, 30, 35 yards measured); the rest nil
+W.ITEMYD = { [10645] = 20, [835] = 30, [24269] = 35 }
+C_Item = { IsItemInRange = function(id, u)
+  if W.secretAll then return SECRET end
+  local yd = W.ITEMYD[id]; if not yd or not UnitExists(u) then return nil end
+  return distOf(u) <= yd
+end, IsItemDataCachedByID = function() return false end }
+function CheckInteractDistance(u, i)
+  if W.secretAll then return SECRET end
+  if not UnitExists(u) then return nil end
+  if i == 3 then return distOf(u) <= 8 elseif i == 4 then return distOf(u) <= 28 end
+  return nil
+end
 function GetInventorySlotInfo() return 10 end
 C_PaperDollInfo = { GetInventorySlotInfo = function() return 10 end }
 Enum = { SpellBookSpellBank = { Player = 0, Pet = 1 }, SpellBookItemType = { Spell = 1 } }

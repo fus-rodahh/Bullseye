@@ -33,7 +33,7 @@ snap("sweet", 22, 12, true)
 snap("close", 9, 12, true)
 snap("edge", 32, 12, true)
 snap("dead", 6, 12, true)
-snap("inmelee", 3, 12, true)
+W.fire("PLAYER_SWING", 2.0, 0); snap("inmelee", 3, 12, true); W.run(4)
 snap("far", 38, 30, true)
 snap("far2", 60, 12, true)
 W.chat = {}

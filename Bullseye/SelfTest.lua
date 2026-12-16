@@ -22,21 +22,28 @@ function ns.SelfTest()
   add("Hunter mode", R.hunterMode)
   add("Auto Shot range read from the game", R.edges.fromGame, R.edges.min .. " to " .. R.edges.max .. " yd")
   add("Knows Auto Shot", R.known.AUTO_SHOT)
-  add("Knows Raptor Strike", R.known.RAPTOR_STRIKE)
   add("Knows Mend Pet", R.known.MEND_PET)
   if UnitExists("target") then
-    local minR, maxR = R.Bracket("target")
-    add("Target bracket", minR ~= nil, R.Text(minR, maxR) .. " yd")
+    local lo, hi = R.HostileBracket("target")
+    add("Enemy bracket (items + interact)", lo ~= nil, R.Text(lo, hi) .. " yd")
     add("Auto Shot in range", R.SpellInRange(R.SPELL.AUTO_SHOT, "target"))
-    add("Raptor Strike in range", R.SpellInRange(R.SPELL.RAPTOR_STRIKE, "target"))
-    if not inCombat then -- in combat some clients block this on enemies
-      local okI, vI = pcall(CheckInteractDistance, "target", 4)
-      local v = nil
-      if okI and ns.plain(vI) ~= nil then v = vI and true or false end
-      add("Interact check (28 yd)", v, okI and nil or "blocked")
+    add("Interact 8 yd", R.Ask(CheckInteractDistance, "target", 3))
+    add("Interact 28 yd", R.Ask(CheckInteractDistance, "target", 4))
+    local parts = {}
+    local ys = {}
+    for y in pairs(R.ITEMS) do ys[#ys + 1] = y end
+    table.sort(ys)
+    for _, y in ipairs(ys) do
+      local v = R.Within(y, "target")
+      parts[#parts + 1] = y .. "=" .. (v == true and "in" or v == false and "out" or "-")
     end
+    ns.Print("item checks: " .. table.concat(parts, " "))
+    out[#out + 1] = { label = "items", value = table.concat(parts, " ") }
+    add("Melee swing landing", R.SwingRecent())
+    local m = R.Measure("target", {})
+    ns.Print("meter says: " .. tostring(m.text) .. " yd, " .. tostring(m.zone))
   else
-    ns.Print("pick a target for the range part of the test.")
+    ns.Print("pick an enemy target for the range part of the test.")
   end
   add("Item checks blocked this session", R.itemsBlocked)
   BullseyeDB.selftest = { at = time(), build = build, inCombat = inCombat, results = out }
